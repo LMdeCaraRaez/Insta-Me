@@ -8,6 +8,8 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from './entities/user.entity';
 import { UserRoleGuard } from './guards/user-role/user-role.guard';
 import { UserService } from './user.service';
+import { RoleProtected } from './decorators/role-protected.decorator';
+import { ValidRoles } from './interfaces/valid-roles';
 
 @Controller('user')
 export class UserController {
@@ -35,10 +37,12 @@ export class UserController {
     }
   }
 
+  // @SetMetadata('roles', ['admin', 'super-user']) Cómo se hacia la validación antes de crear el decorador
+
   // Ruta para hacer pruebas con autenticación y decoradores customizados
   @Get('private2')
-  @SetMetadata('roles', ['admin', 'super-user'])
-  @UseGuards(AuthGuard(), UserRoleGuard)
+  @RoleProtected( ValidRoles.superUser )
+  @UseGuards(AuthGuard(), UserRoleGuard )
   testingPrivateRoute2(@GetUser('data') user: User) {
 
     return {
