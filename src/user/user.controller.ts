@@ -1,12 +1,13 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, SetMetadata, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { PaginationDto } from 'src/common/dto/pagination.dto';
+import { GetUser } from './decorators/get-user.decorator';
 import { CreateUserDto } from './dto/create-user.dto';
 import { LoginUserDto } from './dto/login-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { UserService } from './user.service';
-import { GetUser } from './decorators/get-user.decorator';
 import { User } from './entities/user.entity';
+import { UserRoleGuard } from './guards/user-role/user-role.guard';
+import { UserService } from './user.service';
 
 @Controller('user')
 export class UserController {
@@ -24,11 +25,26 @@ export class UserController {
 
   // Ruta para hacer pruebas con autenticación y decoradores customizados
   @Get('private')
-  @UseGuards( AuthGuard() )
+  @UseGuards(AuthGuard())
   testingPrivateRoute(/*@Req() request: Express.Request*/ @GetUser('data') user: User) {
     //console.log(request.user)
-    
-    return "hola mundo private"
+
+    return {
+      ok: true,
+      user: user,
+    }
+  }
+
+  // Ruta para hacer pruebas con autenticación y decoradores customizados
+  @Get('private2')
+  @SetMetadata('roles', ['admin', 'super-user'])
+  @UseGuards(AuthGuard(), UserRoleGuard)
+  testingPrivateRoute2(@GetUser('data') user: User) {
+
+    return {
+      ok: true,
+      user: user,
+    }
   }
 
   @Get()
