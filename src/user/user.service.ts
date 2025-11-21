@@ -30,7 +30,7 @@ export class UserService {
       where: {
         email: email
       },
-      select: {email: true, password: true, id: true}
+      select: { email: true, password: true, id: true }
     })
 
     if (!user) throw new UnauthorizedException("Usuario con ese email o contraseña no existe");
@@ -138,7 +138,16 @@ export class UserService {
     return usuario;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} user`;
+  async remove(id: number) {
+
+    let user = await this.findOne(id);
+
+    try {
+        await this.userRepository.remove(user);
+    } catch (error) {
+      throw new InternalServerErrorException("Ha ocurrido un error al borrar el usuario")
+    }
+
+    return user;
   }
 }
