@@ -7,5 +7,5 @@ export const RoleProtected = (...args: ValidRoles[]) => {
 
 
 
-      return SetMetadata('role-protected', args);
+      return SetMetadata( META_ROLES, args);
 }

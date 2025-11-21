@@ -10,6 +10,7 @@ import { UserRoleGuard } from './guards/user-role/user-role.guard';
 import { UserService } from './user.service';
 import { RoleProtected } from './decorators/role-protected.decorator';
 import { ValidRoles } from './interfaces/valid-roles';
+import { Auth } from './decorators/auth.decorator';
 
 @Controller('user')
 export class UserController {
@@ -44,6 +45,17 @@ export class UserController {
   @RoleProtected( ValidRoles.superUser )
   @UseGuards(AuthGuard(), UserRoleGuard )
   testingPrivateRoute2(@GetUser('data') user: User) {
+
+    return {
+      ok: true,
+      user: user,
+    }
+  }
+
+  // Ruta para hacer pruebas con autenticación y decoradores customizados
+  @Get('private3')
+  @Auth(ValidRoles.admin)
+  testingPrivateRoute3(@GetUser('data') user: User) {
 
     return {
       ok: true,
